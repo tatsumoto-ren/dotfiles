@@ -95,9 +95,15 @@ batorcat() {
 # an image appears in multiple places across the machine, it will not have to
 # be regenerated once seen.
 
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/lf/thumb.$(stat --printf '%n\0%i\0%F\0%s\0%W\0%Y' -- "$(readlink -f -- "$FILE")" | sha256sum | cut -d' ' -f1).jpg"
+digest=$(stat --printf '%n\0%i\0%F\0%s\0%W\0%Y' -- "$(readlink -f -- "$FILE")" | md5sum)
+CACHE_BASE="${XDG_CACHE_HOME:-$HOME/.cache}/lf/thumb.${digest%% *}"
 mime_type=$( file --dereference --brief --mime-type -- "$FILE" )
-readonly CACHE mime_type
+CACHE="$CACHE_BASE.jpg"
+if [[ $mime_type == image/svg+xml ]]; then
+	# Check the same PNG that Inkscape writes, so revisiting an SVG reuses its preview.
+	CACHE="$CACHE_BASE.png"
+fi
+readonly CACHE_BASE CACHE mime_type
 case "$mime_type" in
 	inode/fifo)
 		echo "$mime_type"
@@ -109,8 +115,8 @@ case "$mime_type" in
 		if [[ ! -f "$CACHE" ]]; then djvused "$FILE" -e 'select 1; save-page-with /dev/stdout' | magick -density 200 - "$CACHE" > /dev/null 2>&1; fi
 		image "$CACHE" "$W" "$H" "$X" "$Y" "$FILE" ;;
 	image/svg+xml)
-		if [[ ! -f "$CACHE" ]]; then inkscape --convert-dpi-method=none -o "$CACHE.png" --export-overwrite -D --export-png-color-mode=RGBA_16 "$FILE"; fi
-		image "$CACHE.png" "$W" "$H" "$X" "$Y" "$FILE"
+		if [[ ! -f "$CACHE" ]]; then inkscape --convert-dpi-method=none -o "$CACHE" --export-overwrite -D --export-png-color-mode=RGBA_16 "$FILE"; fi
+		image "$CACHE" "$W" "$H" "$X" "$Y" "$FILE"
 		;;
 	image/x-xcf)
 		if [[ ! -f "$CACHE" ]]; then magick "$1[0]" "$CACHE"; fi
@@ -132,7 +138,8 @@ case "$mime_type" in
 		image "$CACHE" "$W" "$H" "$X" "$Y" "$FILE"
 		;;
 	*/pdf)
-		if [[ ! -f "$CACHE" ]]; then pdftoppm -jpeg -f 1 -singlefile "$FILE" "$CACHE"; fi
+		# pdftoppm appends .jpg to the output prefix even with -singlefile.
+		if [[ ! -f "$CACHE" ]]; then pdftoppm -jpeg -f 1 -singlefile "$FILE" "$CACHE_BASE"; fi
 		image "$CACHE" "$W" "$H" "$X" "$Y" "$FILE"
 		;;
 	*/epub+zip|*/mobi*)
