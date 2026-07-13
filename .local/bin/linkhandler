@@ -13,11 +13,7 @@ set -euo pipefail
 # x-scheme-handler/http=linkhandler.desktop;
 # x-scheme-handler/https=linkhandler.desktop;
 
-if [ -z "${1-}" ]; then
-	url="$(xclip -o)"
-else
-	url="$1"
-fi
+url="${1:-$(xclip -o)}"
 
 cd -- ~/Downloads || true
 
@@ -44,7 +40,7 @@ case "${url:?}" in
 *.png | *.jpg | *.jpe | *.jpeg | *.gif | \
 	*.pdf | *.cbz | *.cbr | *.webp | \
 	*matrix/media/*/download/*)
-	filename=$(echo "$url" | sed 's|.*/||; s|%20| |g')
+	filename=$(printf -- '%s' "$url" | sed 's|.*/||; s|%20| |g')
 	dl_file_path=$HOME/Downloads/$(mktemp -- "${filename%.*}.XXXXXX")
 	curl --max-time 180 -sL -o "$dl_file_path" -- "$url"
 	new_file_path="${dl_file_path%.*}.$(file --mime-type --brief "$dl_file_path" | cut -d/ -f2)"
@@ -52,7 +48,7 @@ case "${url:?}" in
 	setsid -f xdg-open "$new_file_path" >/dev/null 2>&1 &
 	;;
 *.mp3 | *.flac | *.opus | *.mp3?source*)
-	qndl "$1" 'curl -LO' >/dev/null 2>&1
+	qndl "$url" 'curl -LO' >/dev/null 2>&1
 	;;
 *)
 	if [ -f "$url" ]; then
