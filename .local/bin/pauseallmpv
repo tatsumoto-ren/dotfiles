@@ -5,7 +5,12 @@
 # every single one of them with one command! This is bound to super + shift + p
 # (with other things) by default and is used in some other places.
 
-[[ -d /tmp/mpvSockets ]] && for i in /tmp/mpvSockets/*; do
-	echo '{ "command": ["set_property", "pause", true] }' | socat - "$i";
+for socket in /tmp/mpvSockets/*; do
+	[[ -S "$socket" ]] || continue
+	# Send the pause command one way so mpv replies can't reach the window manager.
+	# https://man.archlinux.org/man/socat.1.en
+	echo '{ "command": ["set_property", "pause", true] }' |
+		socat -u - "UNIX-CONNECT:$socket" >/dev/null 2>&1
 done
+# A player can exit between the socket check and the connection.
 true
