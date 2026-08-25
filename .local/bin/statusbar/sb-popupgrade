@@ -21,6 +21,9 @@ pac_upgrade() {
 		trizen -Syu
 	elif pacman -Qq paru >/dev/null; then
 		paru -Syu
+	elif is_installed yay; then
+		# Use one helper for both repository and AUR upgrades.
+		yay -Syu
 	else
 		sudo pacman -Syu
 	fi
@@ -49,7 +52,8 @@ main() {
 	pipx_upgrade
 	echo "Upgrade complete."
 
-	if [ "$1" != "--no-wait" ]; then
+	# Launching the popup without arguments should wait for Enter.
+	if [ "${1-}" != "--no-wait" ]; then
 		echo "Press <Enter> to exit window."
 		read -r _
 	fi

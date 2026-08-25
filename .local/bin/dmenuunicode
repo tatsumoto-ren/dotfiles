@@ -2,9 +2,10 @@
 
 # The famous "get a menu of emojis to copy" script.
 
-# Get user selection via dmenu from emoji file.
+# Get user selection via dmenu from emoji files.
+# Character descriptions start after a tab, even when they contain spaces.
 chosen=$(
-	cut -d ';' -f1 ~/.local/share/larbs/chars/* |
+	cut -d ';' -f1 "${XDG_DATA_HOME:-$HOME/.local/share}"/larbs/chars/* |
 		dmenu -i -l 30 -p 'Select emoji' |
 		sed "s/\t.*$//"
 )
@@ -16,7 +17,8 @@ chosen=$(
 # character. Otherwise, show a message that the emoji has been copied.
 if [ -n "$1" ]; then
 	xdotool type "$chosen"
-else
-	printf "%s" "$chosen" | xclip -selection clipboard
-	notify-send "'$chosen' copied to clipboard." &
+	exit
 fi
+
+printf %s "$chosen" | xclip -selection clipboard
+setsid -f notify-send "'$chosen' copied to clipboard." &
