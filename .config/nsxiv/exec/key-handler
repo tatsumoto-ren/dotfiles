@@ -12,8 +12,10 @@ delete_file() {
 	fi
 }
 
+# Unlike -n, none-fail lets the batch notification report a skipped file.
+# https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html
 copy_file() {
-	if cp -- "$file" "$destdir"; then
+	if cp --update=none-fail -- "$file" "$destdir"; then
 		echo "✅ '${file##*/}' copied to $destdir."
 	else
 		echo "❌ '${file##*/}' wasn't copied to $destdir."
@@ -21,7 +23,7 @@ copy_file() {
 }
 
 move_file() {
-	if mv -- "$file" "$destdir"; then
+	if mv --update=none-fail -- "$file" "$destdir"; then
 		echo "✅ '${file##*/}' moved to $destdir."
 	else
 		echo "❌ '${file##*/}' wasn't moved to $destdir."
@@ -31,6 +33,11 @@ move_file() {
 ask_dir() {
 	destdir="$(listmarks dirs | dmenu -l 20 -i -p "$1 file(s) to where?")"
 	[ -z "$destdir" ] && notify-send "${0##*/}" "Nothing selected, cancelled." && exit
+	# Bookmarks are already expanded. Treat manually typed paths as text, not shell commands.
+	case "$destdir" in
+		\~) destdir=$HOME ;;
+		\~/*) destdir="$HOME/${destdir#\~/}" ;;
+	esac
 	[ ! -d "$destdir" ] && notify-send "${0##*/}" "'$destdir' is not a directory, cancelled." && exit
 }
 
@@ -104,6 +111,12 @@ case "$1" in
 	# Negate the current file.
 	file=$(first_file)
 	magick "$file" -channel RGB -negate "$file"
+	;;
+"x")
+	# Copy one image even when several thumbnails are marked.
+	file=$(first_file)
+	lf-file-op --image "$file" &&
+		notify-send -i "$file" "${0##*/}" "Image copied to clipboard" &
 	;;
 "y")
 	# Copy file name to the clipboard.

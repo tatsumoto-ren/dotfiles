@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-# Take file path and copy it to the clipboard in one of the three formats: uri, path, filename.
+# Copy a file's URI, path, filename, or image data to the clipboard.
 
 rawurlencode() {
 	# /questions/296536/how-to-urlencode-data-for-curl-command
@@ -26,10 +26,23 @@ rawurlencode() {
 	echo "$encoded"
 }
 
+# Keep PNGs intact. For other formats, send just the first frame as a single PNG.
+# https://imagemagick.org/command-line-processing/
+copy_image() {
+	if [[ $(file --brief --mime-type -- "$1") == image/png ]]; then
+		xclip -selection clipboard -target image/png < "$1"
+	else
+		magick "${1}[0]" png:- | xclip -selection clipboard -target image/png
+	fi
+}
+
 main() {
 	local -r op=$1
 	local -r f=$( readlink -f -- "$2" )
 	case $op in
+	--image)
+		copy_image "$f"
+		;;
 	--name)
 		printf -- "%s" "$( basename -- "$f" )" |
 			xclip -selection clipboard
