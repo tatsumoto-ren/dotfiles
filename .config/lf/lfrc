@@ -230,7 +230,7 @@ map cf editfile
 map cs $compiler $f
 map d
 map dd cut
-map dc %du -sh $f
+map dc %du -sh $f | sed 's/\s\+/ /g'
 map dp remdupes
 map df flatten
 map de extractall

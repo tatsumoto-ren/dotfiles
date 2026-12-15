@@ -38,7 +38,7 @@ pipx_upgrade() {
 }
 
 main() {
-	if ! is_installed pacapt; then
+	if ! is_installed pacapt && ! is_installed apt; then
 		archnews || exit 1
 	fi
 

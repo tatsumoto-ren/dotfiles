@@ -245,8 +245,8 @@ bindsym $mod+backslash		splitv
 
 # Sticky floating windows (stay on screen even if you switch to another workspace)
 bindsym $mod+o			sticky toggle
-bindsym $alt+o			exec --no-startup-id lancet ocr
-bindsym $alt+Shift+o		exec --no-startup-id lancet ocr --detect
+bindsym --release $alt+o	exec --no-startup-id lancet ocr
+bindsym --release $alt+Shift+o	exec --no-startup-id lancet ocr --detect
 
 # Toggle music pause
 bindsym $mod+p			exec --no-startup-id mpc toggle

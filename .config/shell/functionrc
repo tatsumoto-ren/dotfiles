@@ -15,13 +15,22 @@ see() { se_ ~/.local/bin; }
 seconf() { se_ ~/.config; }
 charm() {
 	local -r exe=$(  whence -p pycharm pycharm-community | head -1  )
-	setsid -f "$exe" . &
+	setsid -f "$exe" "$CWD" &
 	sleep 3s
 	exit
 }
+sincelastrelease() {
+	git log --decorate=short --oneline --color=never |
+		awk '/tag: /{exit} {print}' |
+		tac |
+		cut -d' ' -f1 |
+		while read -r line; do
+			git -c core.pager='less -+F' show "$line"
+			echo '==========='
+		done
+}
 vf() { find . -type f | fzf | xargs -r -I % "$EDITOR" % ;}
 calc() { awk "BEGIN{ print $* }" ;}
-kitsudown() { curl "$@" | grep -Eo 'subtitles[^"]+\.(srt|ass)' | xargs -n 1 -P 26 -I{} wget --no-clobber 'http://kitsunekko.net/{}' ;}
 cheat() { curl "cheat.sh/$*" ;}
 zman() { man -Tpdf "$*" | setsid -f zathura -; }
 choose_from_cwds() {

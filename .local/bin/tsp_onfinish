@@ -1,4 +1,4 @@
-#!/usr/bin/sh
+#!/usr/bin/env bash
 
 # The arguments passed are: jobid errorlevel output_filename command
 

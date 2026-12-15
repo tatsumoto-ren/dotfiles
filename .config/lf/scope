@@ -16,7 +16,8 @@ readonly MH=$(( $3 - 1 ))
 readonly X=$4
 readonly Y=$5
 
-if [[ ${FILE} == *'.!qB' ]]; then
+if [[ ${FILE} == *'.!qB' ]] || [[ ${FILE} == *'.part' ]]; then
+	echo "file is downloading..."
 	exit
 fi
 
@@ -98,6 +99,9 @@ CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/lf/thumb.$(stat --printf '%n\0%i\0%F\0%s\
 mime_type=$( file --dereference --brief --mime-type -- "$FILE" )
 readonly CACHE mime_type
 case "$mime_type" in
+	inode/fifo)
+		echo "$mime_type"
+		;;
 	image/avif)
 		if [[ ! -f "$CACHE" ]]; then magick "$FILE" "$CACHE"; fi
 		image "$CACHE" "$W" "$H" "$X" "$Y" "$FILE" ;;

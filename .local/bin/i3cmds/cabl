@@ -13,7 +13,6 @@ readonly BROWSER=${BROWSER:-xdg-open}
 readonly ANKI_MODEL=${ANKI_MODEL:-Japanese sentences}
 readonly ANKI_SENTENCE_FIELD=${ANKI_SENTENCE_FIELD:-SentKanji}
 readonly SOCKS5_PROXY="127.0.0.1:9099"
-readonly YOUTUBE_PROXY="127.0.0.1:10801"
 readonly USER_AGENT="User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0"
 
 __strip() {
@@ -423,7 +422,6 @@ if echo "$search_text" | grep -q "/watch?v=\|invidious\|youtube\.com\|youtu\.be\
 	youtubedl() {
 		ifinstalled tsp || exit 1
 		tsp yt-dlp \
-			--proxy "socks5://${YOUTUBE_PROXY}" \
 			--add-metadata \
 			--write-sub \
 			-ic "$@";
@@ -431,7 +429,6 @@ if echo "$search_text" | grep -q "/watch?v=\|invidious\|youtube\.com\|youtu\.be\
 	audiodl() {
 		ifinstalled tsp || exit 1
 		tsp yt-dlp \
-			--proxy "socks5://${YOUTUBE_PROXY}" \
 			--add-metadata -ic \
 			-x \
 			-f bestaudio/best \

@@ -29,6 +29,8 @@
 	editor   = nvim
 	autocrlf = false
 	quotePath = false
+	fsync = all
+	fsyncMethod = fsync
 
 [push]
 	default = simple

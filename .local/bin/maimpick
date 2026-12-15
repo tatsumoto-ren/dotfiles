@@ -204,6 +204,7 @@ main() {
 		;;
 	*area)
 		take_screenshot -s "$file_path"
+		lf-file-op --uri "$file_path" || notify "Failed to copy file URI to the clipboard."
 		notify "Area captured."
 		;;
 	*window*clipboard)

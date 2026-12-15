@@ -110,12 +110,13 @@ add_audio_sources() {
 	if [[ -n $pa_monitor ]]; then
 		# -ar 48000 pins the capture rate; aresample=async=1 (below) then locks the
 		# stream to a monotonic clock so it can be drift-corrected against the mic.
-		inputs_ref+=( -f pulse -thread_queue_size 4096 -ar 48000 -i "$pa_monitor" )
+		# FFmpeg 9.1 accepts -thread_queue_size only on outputs.
+		inputs_ref+=( -f pulse -ar 48000 -i "$pa_monitor" )
 		maps_ref+=( "$next_input_index:a" )
 		next_input_index=$((next_input_index + 1))
 	fi
 	if [[ -n $pa_mic ]]; then
-		inputs_ref+=( -f pulse -thread_queue_size 4096 -ar 48000 -i "$pa_mic" )
+		inputs_ref+=( -f pulse -ar 48000 -i "$pa_mic" )
 		maps_ref+=( "$next_input_index:a" )
 	fi
 
