@@ -9,3 +9,7 @@
 
 # Cache
 mimeinfo.cache
+
+# root md files
+/*.md
+!/README.md
