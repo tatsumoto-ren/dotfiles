@@ -10,6 +10,12 @@ toggle-mute() {
 	pamixer --toggle-mute
 }
 
+# Print the speaker mute state for sysact without refreshing the volume block.
+# https://man.archlinux.org/man/pamixer.1.en
+get-mute() {
+	pamixer --get-mute
+}
+
 mute() {
 	pamixer --mute
 }
@@ -60,6 +66,10 @@ _main() {
 		exit 1
 	fi
 
+	# Refresh by default so new commands don't leave stale audio levels on the bar.
+	case $command in
+		get-mute|echo-help|inc|dec) return 0 ;;
+	esac
 	# update volume block
 	# see ~/.config/i3blocks/config
 	pkill -RTMIN+10 "${STATUSBAR:-i3blocks}" &

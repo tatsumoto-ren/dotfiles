@@ -40,9 +40,23 @@ display_off() {
 	xset dpms force off
 }
 
+# Only manual locks wait for unlock. Suspend and hibernate need i3lock to fork.
+# https://man.archlinux.org/man/i3lock.1.en
 lock_screen() {
+	local color=$1
+	shift
 	silence_all
-	i3lock -e -f -c "${1:-$(background_color)}" --pointer=default
+	i3lock -e -f -c "$color" --pointer=default "$@"
+}
+
+# Leave the microphone muted and keep speakers muted if their prior state is unknown.
+lock_and_restore_audio() {
+	local was_muted
+	was_muted=$(lmc get-mute)
+	lock_screen "$(background_color)" --nofork || return $?
+	if [[ $was_muted == false ]]; then
+		lmc unmute
+	fi
 }
 
 leave_cleanup() {
@@ -60,7 +74,7 @@ main() {
 	sync
 	case ${*:-$(ask_action)} in
 	*lock*)
-		lock_screen
+		lock_and_restore_audio
 		;;
 	*leave*)
 		leave_cleanup
