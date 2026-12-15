@@ -52,6 +52,8 @@ Configuration files and scripts that I use on my computer.
   - [fzf](https://wiki.archlinux.org/title/Fzf)
 * Image viewer and manga reader
   - [nsxiv](https://wiki.archlinux.org/title/Sxiv)
+    - Press `Ctrl-x` then `x` to copy the image, `y` for its filename, or `Y` for its full path.
+    - Press `Ctrl-x` then `c` or `m` to copy or move marked files. Existing files are skipped and reported.
 * Volume:
   - [pulsemixer](https://archlinux.org/packages/extra/any/pulsemixer/)
   - [pamixer](https://archlinux.org/packages/extra/x86_64/pamixer/)
@@ -138,7 +140,7 @@ For more information, see
 ### Files and documents
 
 - [`lfub`](.local/bin/lfub) - Launch lf with image previews.
-- [`lf-file-op`](.local/bin/lf-file-op) - Copy a file's name, absolute path, or URI to the clipboard.
+- [`lf-file-op`](.local/bin/lf-file-op) - Copy an image, filename, absolute path, or file URI to the clipboard.
 - [`lf-select`](.local/bin/lf-select) - Mark images in nsxiv or sxiv to select them in lf.
 - [`linkhandler`](.local/bin/linkhandler) - Open a link in the appropriate application for its content.
 - [`compiler`](.local/bin/compiler) - Compile a document based on its file extension.
