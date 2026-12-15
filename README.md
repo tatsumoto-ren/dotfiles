@@ -120,6 +120,8 @@ For more information, see
 
 ### Desktop and system
 
+- [`cabl`](.local/bin/i3cmds/cabl) - Search the web or create an Anki card from selected or copied text.
+- [`dropdowncalc`](.local/bin/i3cmds/dropdowncalc) - Open a drop-down calculator in i3.
 - [`dmenuunicode`](.local/bin/dmenuunicode) - Search for an emoji or symbol and copy it or type it directly.
 - [`dmenurecord`](.local/bin/dmenurecord) - Record your screen, webcam, or audio.
 - [`maimpick`](.local/bin/maimpick) - Take a screenshot of the whole screen, a window, or a selected area.
@@ -136,12 +138,15 @@ For more information, see
 ### Files and documents
 
 - [`lfub`](.local/bin/lfub) - Launch lf with image previews.
+- [`lf-file-op`](.local/bin/lf-file-op) - Copy a file's name, absolute path, or URI to the clipboard.
+- [`lf-select`](.local/bin/lf-select) - Mark images in nsxiv or sxiv to select them in lf.
 - [`linkhandler`](.local/bin/linkhandler) - Open a link in the appropriate application for its content.
 - [`compiler`](.local/bin/compiler) - Compile a document based on its file extension.
 - [`opout`](.local/bin/opout) - Open the compiled output of a document, including PDFs in build directories.
 
 ### Status bar
 
+- [`sb-music`](.local/bin/statusbar/sb-music) - Show the current MPD track. Right-click to pause or scroll to change tracks.
 - [`sb-cpu_usage`](.local/bin/statusbar/sb-cpu_usage) - Show CPU usage. Click to see the busiest processes.
 - [`sb-cpu_freq`](.local/bin/statusbar/sb-cpu_freq) - Show the average CPU frequency in GHz.
 - [`sb-memory`](.local/bin/statusbar/sb-memory) - Show RAM or swap usage.
