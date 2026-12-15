@@ -1,87 +1,130 @@
-#!/usr/bin/python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# dependencies = [
+#     "httpx>=0.29.0",
+# ]
+# ///
+# Copyright: Ajatt-Tools and contributors; https://github.com/Ajatt-Tools
+# License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
+
 import asyncio
+import base64
 import os
-import re
 import sys
 import time
+from collections.abc import Sequence
 from typing import NamedTuple
 
 import httpx
 
-CACHE = '/tmp/nitter_instances'
-RE_MD_URL = re.compile(r'\[([^]\[]+)]\(([^)(\[\]]+)\)')
+CACHE = "/tmp/nitter_instances"
+WIKI_API = "https://codeberg.org/api/v1/repos/shitter/shitter/wiki/page/Instances"
 
 
-def md_url():
-    return 'https://raw.githubusercontent.com/wiki/zedeus/nitter/Instances.md'
+def parse_instances(markdown: str) -> Sequence[str]:
+    """Read public URLs from the first working list, before Tor and redirector sections."""
+    lines = iter(markdown.splitlines())
+    for line in lines:
+        if line.strip() == "# Working instances":
+            break
+
+    urls = []
+    for line in lines:
+        line = line.strip()
+        if line.startswith("#"):
+            break
+        if not line.startswith("- https://") or "login-walled" in line.casefold():
+            continue
+        # Some URLs have notes like "(has ads)" after the address.
+        urls.append(line.split()[1])
+    return urls
 
 
 def example_tweet(instance_url: str) -> str:
+    """Return the same test post for every instance."""
     return instance_url.rstrip('/') + "/elonmusk/status/1686050455468621831"
 
 
-async def get_urls(s: httpx.AsyncClient) -> list[str]:
-    lines = []
-    try:
-        response = await s.get(md_url())
-    except httpx.ConnectTimeout as e:
-        print("Connect timeout!")
-    else:
-        for line in response.text.splitlines():
-            if "### Tor" in line:
-                break
-            if m := re.search(RE_MD_URL, line):
-                if '@' in m.group(2):
-                    continue
-                lines.append(m.group(2))
-    return lines
+async def get_urls(s: httpx.AsyncClient) -> Sequence[str]:
+    """Decode the Markdown from Codeberg's wiki API instead of parsing rendered HTML."""
+    response = await s.get(WIKI_API)
+    response.raise_for_status()
+    page = response.json()
+    if not isinstance(page, dict) or not isinstance(page.get("content_base64"), str):
+        raise ValueError("Codeberg returned no wiki content")
+    markdown = base64.b64decode(page["content_base64"], validate=True).decode("utf-8")
+    urls = parse_instances(markdown)
+    if not urls:
+        raise ValueError("No public instances found in the Codeberg wiki")
+    return urls
 
 
 def file_exists(file_path: str) -> bool:
+    """Return whether the cache contains a previous ranking."""
     return os.path.isfile(file_path) and os.stat(file_path).st_size > 0
 
 
 class TweetResponse(NamedTuple):
+    """An instance's response and elapsed time in seconds."""
+
     r: httpx.Response
     instance_url: str
     elapsed: float
 
 
 async def get_example_tweet(s: httpx.AsyncClient, instance_url: str) -> TweetResponse:
+    """Time one request for the test post."""
     start_time = time.perf_counter()
     r = await s.get(example_tweet(instance_url))
     end_time = time.perf_counter()
-    return TweetResponse(r, instance_url, end_time-start_time)
+    return TweetResponse(r, instance_url, end_time - start_time)
 
 
-async def rank_urls(s: httpx.AsyncClient, instance_urls: list[str]):
+async def rank_urls(s: httpx.AsyncClient, instance_urls: Sequence[str]) -> Sequence[TweetResponse]:
+    """Probe instances concurrently and keep only responses containing the test post."""
     responses = await asyncio.gather(*[get_example_tweet(s, url) for url in instance_urls], return_exceptions=True)
     results = []
     for response in responses:
-        if isinstance(response, Exception):
+        if not isinstance(response, TweetResponse):
             continue
-        response: TweetResponse
         if response.r.status_code != 200:
             continue
         if "Elon Musk" not in response.r.text or "Canada" not in response.r.text:
+            # couldn't fetch properly.
             continue
         results.append(response)
     return results
 
 
-async def main():
+async def fetch_and_rank() -> None:
+    """Reuse cached results unless the user requests a fresh ranking."""
     if file_exists(CACHE) and '--recalc' not in sys.argv[1:]:
         with open(CACHE) as f:
-            return print(f.read())
+            print(f.read(), end="")
+            return
 
     async with httpx.AsyncClient(timeout=5) as s:
-        urls: list[str] = await get_urls(s)
-        instances: list[TweetResponse] = await rank_urls(s, urls)
+        urls = await get_urls(s)
+        instances = await rank_urls(s, urls)
+
+    # A network outage can make every probe fail. Keep the last useful ranking.
+    if not instances:
+        raise ValueError("No instances returned the test post")
 
     with open(CACHE, 'w') as of:
         for instance in sorted(instances, key=lambda r: r.elapsed):
             print(instance.instance_url, instance.elapsed, sep='\t', file=of)
             print(instance.instance_url, instance.elapsed, sep='\t')
+
+
+async def main() -> None:
+    """Keep errors out of the tab-separated ranking on stdout."""
+    try:
+        await fetch_and_rank()
+    except (httpx.HTTPError, ValueError, OSError) as e:
+        print(f"rank-nitter-instances: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == '__main__':
