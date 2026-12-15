@@ -86,7 +86,7 @@ Configuration files and scripts that I use on my computer.
   - atool
 * System monitor
   - [btop](https://archlinux.org/packages/extra/x86_64/btop/)
-* Various scripts in [~/.local/bin/](.local/bin)
+* [Various scripts](#shell-scripts) in [~/.local/bin/](.local/bin)
 * Handy
   - [aliases](.config/shell/aliasrc)
   - [functions](.config/shell/functionrc)
@@ -115,6 +115,40 @@ Use the [dot](.config/shell/aliasrc#L56) command to manage your dotfiles.
 For example, `dot status` or `dot add <file>`.
 For more information, see
 [Tracking dotfiles with Git](https://wiki.archlinux.org/title/Dotfiles#Tracking_dotfiles_directly_with_Git).
+
+## Shell scripts
+
+### Desktop and system
+
+- [`dmenuunicode`](.local/bin/dmenuunicode) - Search for an emoji or symbol and copy it or type it directly.
+- [`dmenurecord`](.local/bin/dmenurecord) - Record your screen, webcam, or audio.
+- [`maimpick`](.local/bin/maimpick) - Take a screenshot of the whole screen, a window, or a selected area.
+- [`sysact`](.local/bin/sysact) - Lock the screen, suspend, hibernate, reboot, or shut down.
+- [`displayselect`](.local/bin/displayselect) - Choose a display, mirror screens, or arrange monitors.
+- [`setbg`](.local/bin/setbg) - Set a wallpaper from a file or pick one at random from a directory.
+
+### Audio and video
+
+- [`lmc`](.local/bin/lmc) - Adjust volume and screen brightness or mute the speakers or microphone.
+- [`pauseallmpv`](.local/bin/pauseallmpv) - Pause all running mpv players at once.
+- [`trympv`](.local/bin/trympv) - Play a link in mpv or open it in your browser if playback fails.
+
+### Files and documents
+
+- [`lfub`](.local/bin/lfub) - Launch lf with image previews.
+- [`linkhandler`](.local/bin/linkhandler) - Open a link in the appropriate application for its content.
+- [`compiler`](.local/bin/compiler) - Compile a document based on its file extension.
+- [`opout`](.local/bin/opout) - Open the compiled output of a document, including PDFs in build directories.
+
+### Status bar
+
+- [`sb-cpu_usage`](.local/bin/statusbar/sb-cpu_usage) - Show CPU usage. Click to see the busiest processes.
+- [`sb-cpu_freq`](.local/bin/statusbar/sb-cpu_freq) - Show the average CPU frequency in GHz.
+- [`sb-memory`](.local/bin/statusbar/sb-memory) - Show RAM or swap usage.
+- [`sb-disk`](.local/bin/statusbar/sb-disk) - Show available disk space for a mount point.
+- [`sb-nettraf`](.local/bin/statusbar/sb-nettraf) - Show data sent and received since the last update.
+- [`sb-pulsevol`](.local/bin/statusbar/sb-pulsevol) - Show speaker or microphone volume.
+- [`sb-popupgrade`](.local/bin/statusbar/sb-popupgrade) - Upgrade installed packages in a terminal.
 
 ## Credits
 
