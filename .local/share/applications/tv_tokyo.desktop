@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Exec=mpv "https://mov3.co/en/tvtokyo/"
+Exec=mpv --http-header-fields='Referer: https://mov3.co/' 'https://tvtokyo.mov3.co/hls/tvtokyo.m3u8'
 Name=テレビ東京
 GenericName=TV Tokyo
 Comment=Watch TV
