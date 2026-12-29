@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Exec=mpv "https://mov3.co/ja/tvasahi/"
+Exec=mpv --http-header-fields='Referer: https://mov3.co/' https://tvasahi.mov3.co/hls/tvasahi.m3u8
 Name=テレビ朝日
 GenericName=TV Asahi
 Comment=Watch TV
